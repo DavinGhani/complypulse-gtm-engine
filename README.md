@@ -144,6 +144,9 @@ Every outbound HubSpot write passes `validate_hubspot_properties()` to prevent a
 
 ---
 
+**GitHub Actions CI (SQL Validation, Secret Scan & `pytest`)**
+![GitHub Actions CI](assets/github-actions.png)
+
 ## 6. Repository Structure
 
 ```text
