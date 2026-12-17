@@ -128,7 +128,7 @@ Every outbound HubSpot write passes `validate_hubspot_properties()` to prevent a
 ![HubSpot Deals](assets/hubspot-deals.png)
 
 **HubSpot Contacts (`ai_draft_email` & `is_suppressed` Guardrail)**
-![HubSpot Contacts](assets/hubspot-contact-ai.png)
+![HubSpot Contacts](assets/hubspot-contacts.png)
 
 **Discord Triage Alerts (`#complypulse-triage` — 3 Events, Zero Duplicates)**
 ![Discord Alerts](assets/discord-alert.png)
