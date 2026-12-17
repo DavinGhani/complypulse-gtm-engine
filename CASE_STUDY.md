@@ -1,5 +1,7 @@
 # Case Study: ComplyPulse Closed-Loop GTM & RevOps Engine
 
+> ← Back to [`README.md`](README.md) for architecture diagram, visual evidence, and local quickstart.
+
 > **Scenario Context:** **ComplyPulse** is a fictional B2B Security & Compliance Automation SaaS scenario (automating SOC 2 and ISO 27001 audit evidence collection to reduce audit preparation from 6 months to 4 weeks). This case study documents the end-to-end engineering, live CRM/AI/SMTP execution, and verified raw metrics from a controlled $N=30$ dataset of Indonesian B2B SaaS and FinTech companies.
 
 ---
@@ -17,19 +19,19 @@
 
 ## 2. Verified Raw Funnel Metrics
 
-All counts below were extracted directly from `data/gtm_warehouse.db` via [`sql/funnel_attribution.sql`](sql/funnel_attribution.sql) after synchronizing final HubSpot Shared State (`sync_state_from_hubspot()`).
+All counts below were extracted from `data/gtm_warehouse.db` via [`sql/funnel_attribution.sql`](sql/funnel_attribution.sql) after synchronizing final HubSpot Shared State (`sync_state_from_hubspot()`), except raw input/collapse counts (`30` read / `1` collapsed), which come from the `cleaner_enricher.py` run log.
 
 ### Overall Raw Funnel Counts
 
 | Metric | Raw Count | Notes |
 | :--- | :---: | :--- |
-| Raw CSV Rows Read | 30 | Curated Clay export (`data/raw/clay_export_sample.csv`) |
+| Raw CSV Rows Read | 30 | Curated Clay-formatted sample CSV (`data/raw/clay_export_sample.csv`) |
 | Duplicate Domains Collapsed | 1 | `https://www.mekari.com/` collapsed into `mekari.com` |
 | Unique Accounts in Warehouse | 29 | Preserved across `approved` and `rejected` |
 | Approved Accounts (Synced to CRM) | 26 | Passed ICP & human review gate |
 | Rejected Accounts (Retained for Audit) | 3 | Excluded ICPs (`suitmedia.com`, `vantagepoint.sg`, `bca.co.id`) |
 | Pending Accounts | 0 | — |
-| Verified Contacts | 21 | Publicly sourced work emails |
+| Verified Contacts | 21 | Sample contacts with `email_verification_status = "verified"` |
 | Simulated Test Contacts (`simulated_test`) | 8 | Deterministic `Faker("id_ID")` fallback emails |
 | Step 1 Outbound Sent (Sandbox) | 3 | Routed to `ALLOWED_TEST_RECIPIENTS` via Gmail STARTTLS |
 | Step 2 Follow-Up Sent | 0 | — |
@@ -62,7 +64,7 @@ All counts below were extracted directly from `data/gtm_warehouse.db` via [`sql/
    - HubSpot Search API (`POST /crm/v3/objects/{type}/search`) can lag immediately after `POST` creation. Combining an in-memory `_known_ids` session cache with persisted SQLite IDs (`GET` by ID) and v4 Associations eliminated duplicate creations (`0` created, `26` updated on re-run).
    - Validating every outbound payload against the 7 approved custom properties (`clay_row_id`, `signal_type`, `signal_source_url`, `priority_score`, `ai_draft_email`, `is_suppressed`, `reply_intent`) prevented schema drift.
 4. **Gemini Free-Tier `503 UNAVAILABLE` Resilience:**
-   - During live batch drafting across 26 accounts with `gemini-3.5-flash-lite`, transient `503` high-demand spikes occurred. Enforcing `>= 4.5s` pacing, max 3 bounded retries (`5s` / `10s` backoff), and per-contact draft deferral allowed all 26 Companies, Contacts, and Deals to finish syncing without aborting the batch.
+   - During live batch drafting across 26 accounts with `gemini-3.5-flash-lite`, transient `503` high-demand spikes occurred. Enforcing `>= 4.5s` pacing, max 3 bounded retries (`5s` / `10s` backoff), and per-contact draft deferral allowed all 26 Companies, Contacts, and Deals to finish syncing without aborting the batch (deferred drafts cleared across re-runs: `4` → `1` → `0`).
 5. **HubSpot as Shared State (Decoupled Webhook & Batch):**
    - Running the FastAPI webhook against an isolated SQLite database (`data/webhook_live.db`) while `outbound_sequencer.py` read from `data/gtm_warehouse.db` proved the Shared State pattern: Step 2 pulled `reply_intent` and `is_suppressed` from HubSpot and logged `skipped_stopped` for all 3 contacted leads without sharing a local database file.
 6. **Live HTTPS Webhook Pivot via Cloudflare Quick Tunnel:**
@@ -72,6 +74,8 @@ All counts below were extracted directly from `data/gtm_warehouse.db` via [`sql/
 
 ## 4. Methodological Caveats & Non-Overclaiming Boundaries
 
-- **Small Sample Size ($N=30$ raw / $29$ unique / $3$ contacted):** Only the top 3 `Hiring` accounts were contacted in the controlled `--limit 3` sandbox run; `Enterprise_Push` and `Funding_Expansion` have `0` contacted leads. No causal or statistical conversion claims can be made between signal types.
+- **Small Sample Size ($N=30$ raw / $29$ unique / $3$ contacted):** The `--limit 3` sandbox run targeted the top 3 `approved` accounts by `priority_score`, all of which came from `Hiring` (avg `95.0`); `Enterprise_Push` and `Funding_Expansion` have `0` contacted leads. No causal or statistical conversion claims can be made between signal types.
 - **Simulated Inbound Replies:** The 3 replies (`evt-sim-positive-001`, `evt-sim-unsubscribe-002`, `evt-sim-objection-003`) were replayed deterministically from `data/fixtures/sample_webhook.json` over HTTPS rather than polled from a live IMAP/MX inbox.
+- **Sandbox-Locked Outbound Email:** All Step 1 emails were routed exclusively to `ALLOWED_TEST_RECIPIENTS` with `[SANDBOX -> <prospect_email>]` subject tagging; zero emails were transmitted to real external prospect domains.
 - **Labeled Synthetic Contacts:** 8 of 29 contacts lacking verified public emails are explicitly tagged `email_verification_status = "simulated_test"` so they are never confused with real verified contacts.
+- **Temporary Live Tunnel Verification:** Live HTTPS webhook validation used local `uvicorn` + Cloudflare Quick Tunnel (`trycloudflare.com`) rather than an always-on cloud host; the `Dockerfile` remains portable for future container deployment.
