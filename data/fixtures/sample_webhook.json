@@ -1,0 +1,23 @@
+[
+  {
+    "event_id": "evt-sim-positive-001",
+    "sender_email": "raka.pratama@xendit.co",
+    "subject": "Re: SOC 2 & ISO 27001 readiness for Xendit",
+    "reply_body": "Hi team, thanks for reaching out. We are actively preparing for our enterprise banking audit. Let's lock in Thursday at 10:00 AM WIB for a 20-minute walkthrough.",
+    "received_at": "2026-12-17T09:00:00+07:00"
+  },
+  {
+    "event_id": "evt-sim-unsubscribe-002",
+    "sender_email": "dimas.wijaya@mekari.com",
+    "subject": "Re: ISO 27001 and SOC 2 evidence automation",
+    "reply_body": "Please remove me from your mailing list and do not send any further follow-ups.",
+    "received_at": "2026-12-17T09:05:00+07:00"
+  },
+  {
+    "event_id": "evt-sim-objection-003",
+    "sender_email": "arif.nugroho@oyindonesia.com",
+    "subject": "Re: Security Engineer hiring & audit readiness",
+    "reply_body": "Thanks for the note, but we already have an internal security tooling budget frozen until Q2 next year.",
+    "received_at": "2026-12-17T09:10:00+07:00"
+  }
+]

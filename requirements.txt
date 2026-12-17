@@ -1,0 +1,9 @@
+fastapi==0.115.8
+uvicorn==0.34.0
+httpx==0.28.1
+requests==2.32.3
+google-genai==1.5.0
+pydantic==2.10.6
+Faker==36.1.1
+python-dotenv==1.0.1
+pytest==8.3.4

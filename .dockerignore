@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+venv/
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/gtm_warehouse.db
+*.db
+*.sqlite
+*.sqlite3
+tests/
+*.log
+logs/
